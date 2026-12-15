@@ -1,0 +1,8 @@
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+logging:
+  level:
+    root: INFO

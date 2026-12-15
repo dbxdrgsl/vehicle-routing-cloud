@@ -1,0 +1,29 @@
+CONFIG PROFILES
+['dev'] ['development']
+['prod'] ['production']
+GATEWAY DISTRIBUTION
+{'8092': 5, '8192': 5}
+DISCOVERY-BASED WORKER CALL
+{"kilometers":111.19492664455873,"source":"REMOTE"}
+REFRESH WITHOUT RESTART
+{"environment":"development","instance":"8092"}
+["distance.environment-label"]
+{"environment":"development-refreshed","instance":"8092"}
+BENCHMARK (real HTTP distances)
+5 deliveries, median ms 44.13
+10 deliveries, median ms 366.78
+20 deliveries, median ms 1376.13
+40 deliveries, median ms 1725.58
+WORKER ACTUATOR
+{"availableTags":[{"tag":"application","values":["optimization-worker"]}],"description":"Optimization algorithm invocations including failed executions","measurements":[{"statistic":"COUNT","value":13.0}],"name":"vros.optimization.invocations"}
+{"availableTags":[{"tag":"application","values":["optimization-worker"]}],"baseUnit":"seconds","description":"Wall-clock duration of solver","measurements":[{"statistic":"COUNT","value":13.0},{"statistic":"TOTAL_TIME","value":12.082278891},{"statistic":"MAX","value":3.251581974}],"name":"vros.optimization.duration"}
+CORRELATION
+worker d1b318ce-fc8b-4253-922d-d63a7ba14318 2 ['Optimization started: vehicles=1, deliveries=5', 'Optimization completed: routes=1, unassigned=0']
+distance-a d1b318ce-fc8b-4253-922d-d63a7ba14318 8 ['Computing distance estimate', 'Computing distance estimate']
+distance-b d1b318ce-fc8b-4253-922d-d63a7ba14318 8 ['Computing distance estimate', 'Computing distance estimate']
+PROMETHEUS SCRAPE
+13
+GRAFANA DASHBOARD + RULES
+VROS | Cloud observability 8 panels
+[('vros-heap-high', 'VROS heap above 80%'), ('vros-optimization-slow', 'VROS average optimization above 2s')]
+DEMO COMPLETE — logs and benchmark: /home/admin/Projects/java-technologies/lab10/vehicle-routing-cloud/.runtime/demo-20261208-081329

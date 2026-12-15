@@ -1,0 +1,7 @@
+distance:
+  environment-label: cloud-default
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus,refresh

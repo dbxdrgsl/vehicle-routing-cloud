@@ -1,0 +1,5 @@
+Vault read-only policy: write denied as expected
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 13.53 s -- in ro.uaic.vros.VaultIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+Vault imported the database credential and API key; H2 connection verified. Secrets not printed.

@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+scrape_configs:
+  - job_name: vros-core
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["127.0.0.1:9081"]
+  - job_name: optimization-worker
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["127.0.0.1:8091"]
+  - job_name: distance-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["127.0.0.1:8092", "127.0.0.1:8192"]
+  - job_name: delivery-request-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["127.0.0.1:8093"]
+  - job_name: cloud-infrastructure
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["127.0.0.1:8761", "127.0.0.1:8888", "127.0.0.1:8090"]

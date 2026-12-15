@@ -31,6 +31,7 @@ public class ProductionSecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                     // Internal ERROR redispatch must preserve the original HTTP status.
                     .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                    .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/metrics", "/actuator/metrics/**", "/actuator/prometheus").permitAll()
                     .requestMatchers(HttpMethod.POST, "/login", "/register").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/vehicles/**", "/api/scenarios/**").permitAll()
                     .requestMatchers("/api/admin/**").hasRole("ADMIN")

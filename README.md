@@ -1,42 +1,48 @@
-# VROS — Lab 9: Microservices and Resilience Patterns
+# VROS — Lab 10: Cloud-Native Applications with Spring Cloud
 
-Continues Lab 8 while restoring the independent optimization worker. Four independently deployable Maven/Spring Boot applications; Java 21.
+Assignment: https://edu.info.uaic.ro/tehnologii-java/labs/lab_10.html (2026–2027).
+Built from Lab 9, commit daaac27. Earlier laboratory projects are unchanged.
+Java 21, Spring Boot 4.1.1, compatible Spring Cloud 2025.1.5.
 
-| Application | Default port | Responsibility |
+## Applications
+
+| Application | Default port | Purpose |
 |---|---:|---|
-| VROS core (root) | 8081 | Identity, scenarios, routing records, optimization job orchestration |
-| optimization-worker | 8091 | Asynchronous route optimization and resilient REST distance client |
-| distance-service | 8092 | Distance estimation and opt-in fault injection |
-| delivery-request-service | 8093 | Customer request submission and private persistent H2 storage |
+| VROS core | 8081 (management 9081) | Auth, routing, optimization orchestration |
+| OptimizationWorker | 8091 | Measured algorithm, resilient distance client |
+| Distance service | 8092 (second instance 8192) | Distance calculation |
+| Delivery request service | 8093 | Request intake and independent H2 database |
+| Gateway | 8090 | Load-balanced route to distance service |
+| Eureka | 8761 | Registration and discovery |
+| Config Server | 8888 | Native external configuration repository |
 
-## Build and test
+Prometheus 9090, Grafana 3000, Vault 8200 and local alert receiver 9095.
 
-On Tower:
+## Build on Tower
+
 ```bash
 export JAVA_HOME="$HOME/.local/share/jdk21"
 export PATH="$JAVA_HOME/bin:$PATH"
-mvn="$(find "$HOME/.m2/wrapper/dists" -path '*/bin/mvn' | head -1)"
-for p in . distance-service delivery-request-service optimization-worker; do
-  "$mvn" -f "$p/pom.xml" package || break
-done
+export MVN_BIN="$(find "$HOME/.m2/wrapper/dists" -path '*/bin/mvn' | head -1)"
+./scripts/build_lab10.sh
 ```
 
-With Maven on PATH, use mvn directly. No external database required for default unit/module tests.
+On other systems use Java 21 and Maven on PATH. The monitoring binaries are already installed on Tower under ignored .local-tools; other Linux hosts may install the versions specified in monitoring/compose.yml and vault/compose.yml, or obtain the same archives from upstream.
 
-## Live local demonstration (without RabbitMQ)
+## Reproducible demos (no container runtime required on Tower)
+
 ```bash
-./scripts/demo_lab9.sh
+./scripts/demo_lab10.sh
+./scripts/demo_vault.sh
+./scripts/demo_alert.sh
 ```
-Starts three services plus a raw comparison worker, exercises remote REST, simulated failures, timeout, fallback, database-backed submission and metrics, stops only its own processes. Ports 8091–8094 must be free. It uses a temporary H2 database and disables RabbitMQ listeners for this HTTP-only demonstration.
+
+The first script starts Config Server, Eureka, two distance instances, gateway, worker, request service, Prometheus and Grafana. It verifies gateway distribution, a worker service-name call, external configuration and refresh, a real HTTP benchmark, Actuator metrics, cross-service correlation, scraped data and dashboard/alert provisioning. The Vault demo starts an isolated dev-mode Vault, creates throwaway secrets and a read-only token, verifies write denial and runs a real Spring Cloud Vault integration test. The alert demo uses a temporary low threshold to exercise local notification delivery, without changing committed alert thresholds.
+
+All scripts bind internal demo services to loopback, abort if their ports are already occupied, and stop only processes they started. Runtime data and logs are ignored by Git. Grafana receives an ephemeral administrator password for the automated run, not stored in Git. For interactive monitoring, start the services manually using the instructions in docs/lab10/PRESENTATION.md. The automated test does not leave a running server behind.
 
 ## Full stack
-On a computer with Docker, run docker compose up -d from the root (PostgreSQL 5439, RabbitMQ 5672). Build each application, start the distance and delivery-request services and the worker jars, then the VROS root application using its dev profile for local-only testing or prod with a configured secret and admin credentials. To use the production security profile, follow the retained Lab 8 reference README with the Lab 9 database name/port. Do not expose the dev profile externally.
 
-## Presentation
-1. Explain distance-service and worker REST interaction. Stop the distance service, compare raw and resilient results.
-2. Show separate delivery-request-service DB and API. Customer POST /api/delivery-requests through VROS; admin GET by UUID. Direct POST /api/deliveries is now admin-only and represents planning records, not incoming requests.
-3. Show DistanceClient and its configurable policies. Run DistanceClientTest.
-4. Explain CLOSED, OPEN, HALF_OPEN, bulkhead and rate limiter tests.
-5. Inspect http://127.0.0.1:8091/actuator/metrics and individual resilience4j metrics.
+On a host with Docker use root docker compose up -d (PostgreSQL 5440, RabbitMQ 5672). Build all applications. Start config/discovery, distance, requests, worker and gateway. Start VROS with the appropriate profiles, configured credentials and JWT secret. Use the core management port 9081 for scraping. On Linux, monitoring/compose.yml can run the monitor using host networking. Do not expose local demo endpoints or Vault dev mode to untrusted networks. Use TLS, service identity, network controls and properly managed Vault in production.
 
-See LAB9_REQUIREMENTS_CODE_MAP.md for all requirements, results and limitations. The prior lab notes are historical references.
+See LAB10_REQUIREMENTS_CODE_MAP.md and docs/lab10/ for evidence and limitations.

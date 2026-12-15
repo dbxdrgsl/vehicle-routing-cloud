@@ -10,4 +10,7 @@
 **/target/
 **/data/
 
+.local-tools/
+.runtime/
+
 **/target/

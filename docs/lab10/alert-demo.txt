@@ -1,0 +1,2 @@
+Verified Grafana webhook notification: firing Lab10 test — optimization duration over 0.00001 s
+ALERT DELIVERY VERIFIED (temporary threshold); original 2s rule unchanged

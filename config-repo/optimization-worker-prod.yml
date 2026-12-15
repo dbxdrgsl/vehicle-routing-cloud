@@ -1,0 +1,3 @@
+distance:
+  timeout-ms: 600
+  retry-attempts: 3

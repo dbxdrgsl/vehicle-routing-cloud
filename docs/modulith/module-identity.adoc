@@ -1,0 +1,7 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`ro.uaic.vros.identity`
+|Bean references
+|* `r.u.v.o.api.RoutingOperations` (in Operations)
+|===

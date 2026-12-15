@@ -1,0 +1,9 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`ro.uaic.vros.operations`
+|Spring components
+|_Services_
+
+* `r.u.v.o.api.RoutingOperations` (via `r.u.v.o.internal.service.RoutingOperationsFacade`)
+|===

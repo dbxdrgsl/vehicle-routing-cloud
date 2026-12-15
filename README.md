@@ -1,3 +1,33 @@
+# VROS — Lab 8: Spring Modulith
+
+Continues the existing Lab 7 project as a single deployable Spring Boot modular monolith.
+Lab 7 remains in its original directory. Lab 8 uses Spring Modulith 2.1.3,
+Java 21, Spring Boot 4.1.1, PostgreSQL and RabbitMQ.
+
+## Demonstration order
+
+1. Run `mvn test` (see architecture, module and registry tests).
+2. Show `docs/modulith/components.puml` and the module canvases.
+3. Show `operations/api/RoutingOperations.java`, the named interface and the dependency declarations.
+4. Explain `ScenarioCreated`, its publication within the owner transaction and the after-commit listener.
+5. Explain the isolated intentional violation in ArchitectureTest (not present in production code).
+6. For a live demo, start PostgreSQL and RabbitMQ using Docker Compose where available, then run one Spring Boot application. Verify the complete HTTP and RabbitMQ flow before presenting it.
+
+Tower toolchain:
+```bash
+export JAVA_HOME="$HOME/.local/share/jdk21"
+export PATH="$JAVA_HOME/bin:$PATH"
+mvn="$(find "$HOME/.m2/wrapper/dists" -path '*/bin/mvn' | head -1)"
+"$mvn" test
+```
+
+Lab 8 PostgreSQL defaults: vros_lab8, port 5438. RabbitMQ defaults: port 5672.
+Application defaults to port 8081; do not run it simultaneously with another app on that port.
+See LAB8_REQUIREMENTS_CODE_MAP.md for evidence and outstanding live checks.
+The older security demo instructions below are retained for context; they now use the Lab 8 database.
+
+---
+
 # Enterprise Architectures — Lab 6: Spring Security
 
 VROS REST API extended from [Lab 5](https://github.com/Enterprise-Architectures/vehicle-routing-rest-api).
@@ -16,7 +46,7 @@ docker compose up -d
 mvn test
 ```
 
-The Compose service creates a dedicated `vros_lab6` database on **127.0.0.1:5435**.
+The Compose service creates a dedicated `vros_lab8` database on **127.0.0.1:5438**.
 To run against a different database, set `DB_HOST`, `DB_PORT`, `DB_NAME`,
 `DB_USER`, and `DB_PASSWORD`. The SQL initializer creates tables without dropping data.
 Spring Boot serves on **8081** by default.

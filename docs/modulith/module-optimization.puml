@@ -1,0 +1,31 @@
+@startuml
+title <size:24>Optimization</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("VrosApplication_boundary", "VrosApplication", $tags="") {
+  Container_Boundary("VrosApplication.VrosApplication_boundary", "VrosApplication", $tags="") {
+    Component(VrosApplication.VrosApplication.Operations, "Operations", $techn="Module", $descr="", $tags="", $link="")
+    Component(VrosApplication.VrosApplication.Optimization, "Optimization", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(VrosApplication.VrosApplication.Optimization, VrosApplication.VrosApplication.Operations, "uses", $techn="", $tags="", $link="")
+Rel(VrosApplication.VrosApplication.Optimization, VrosApplication.VrosApplication.Operations, "listens to", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml

@@ -1,0 +1,9 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`ro.uaic.vros.optimization`
+|Bean references
+|* `r.u.v.o.api.RoutingOperations` (in Operations)
+|Events listened to
+|* `r.u.v.o.api.ScenarioCreated` 
+|===

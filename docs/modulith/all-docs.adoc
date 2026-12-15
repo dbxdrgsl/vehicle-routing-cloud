@@ -1,0 +1,15 @@
+== VrosApplication
+plantuml::components.puml[,,format=svg]
+
+== Operations
+plantuml::module-operations.puml[,,format=svg]
+include::module-operations.adoc[]
+
+== Identity
+plantuml::module-identity.puml[,,format=svg]
+include::module-identity.adoc[]
+
+== Optimization
+plantuml::module-optimization.puml[,,format=svg]
+include::module-optimization.adoc[]
+

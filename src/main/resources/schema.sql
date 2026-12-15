@@ -90,3 +90,8 @@ CREATE TABLE IF NOT EXISTS app_users (
   )
 );
 CREATE INDEX IF NOT EXISTS idx_app_users_role ON app_users(role);
+
+CREATE TABLE IF NOT EXISTS optimization_jobs (
+ id UUID PRIMARY KEY, scenario_id BIGINT NOT NULL, status VARCHAR(255),
+ solution TEXT, error TEXT
+);

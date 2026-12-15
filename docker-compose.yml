@@ -7,17 +7,17 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_DB: vros_lab8
+      POSTGRES_DB: vros_lab9
       POSTGRES_USER: vros
       POSTGRES_PASSWORD: ${DB_PASSWORD:-vros}
     ports:
-      - "127.0.0.1:5438:5432"
+      - "127.0.0.1:5439:5432"
     volumes:
-      - vros_lab8_pgdata:/var/lib/postgresql/data
+      - vros_lab9_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U vros -d vros_lab8"]
+      test: ["CMD-SHELL", "pg_isready -U vros -d vros_lab9"]
       interval: 5s
       timeout: 3s
       retries: 20
 volumes:
-  vros_lab8_pgdata:
+  vros_lab9_pgdata:

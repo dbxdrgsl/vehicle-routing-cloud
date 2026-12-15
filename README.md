@@ -1,173 +1,42 @@
-# VROS — Lab 8: Spring Modulith
+# VROS — Lab 9: Microservices and Resilience Patterns
 
-Continues the existing Lab 7 project as a single deployable Spring Boot modular monolith.
-Lab 7 remains in its original directory. Lab 8 uses Spring Modulith 2.1.3,
-Java 21, Spring Boot 4.1.1, PostgreSQL and RabbitMQ.
+Continues Lab 8 while restoring the independent optimization worker. Four independently deployable Maven/Spring Boot applications; Java 21.
 
-## Demonstration order
+| Application | Default port | Responsibility |
+|---|---:|---|
+| VROS core (root) | 8081 | Identity, scenarios, routing records, optimization job orchestration |
+| optimization-worker | 8091 | Asynchronous route optimization and resilient REST distance client |
+| distance-service | 8092 | Distance estimation and opt-in fault injection |
+| delivery-request-service | 8093 | Customer request submission and private persistent H2 storage |
 
-1. Run `mvn test` (see architecture, module and registry tests).
-2. Show `docs/modulith/components.puml` and the module canvases.
-3. Show `operations/api/RoutingOperations.java`, the named interface and the dependency declarations.
-4. Explain `ScenarioCreated`, its publication within the owner transaction and the after-commit listener.
-5. Explain the isolated intentional violation in ArchitectureTest (not present in production code).
-6. For a live demo, start PostgreSQL and RabbitMQ using Docker Compose where available, then run one Spring Boot application. Verify the complete HTTP and RabbitMQ flow before presenting it.
+## Build and test
 
-Tower toolchain:
+On Tower:
 ```bash
 export JAVA_HOME="$HOME/.local/share/jdk21"
 export PATH="$JAVA_HOME/bin:$PATH"
 mvn="$(find "$HOME/.m2/wrapper/dists" -path '*/bin/mvn' | head -1)"
-"$mvn" test
+for p in . distance-service delivery-request-service optimization-worker; do
+  "$mvn" -f "$p/pom.xml" package || break
+done
 ```
 
-Lab 8 PostgreSQL defaults: vros_lab8, port 5438. RabbitMQ defaults: port 5672.
-Application defaults to port 8081; do not run it simultaneously with another app on that port.
-See LAB8_REQUIREMENTS_CODE_MAP.md for evidence and outstanding live checks.
-The older security demo instructions below are retained for context; they now use the Lab 8 database.
+With Maven on PATH, use mvn directly. No external database required for default unit/module tests.
 
----
-
-# Enterprise Architectures — Lab 6: Spring Security
-
-VROS REST API extended from [Lab 5](https://github.com/Enterprise-Architectures/vehicle-routing-rest-api).
-Covers **Compulsory (1p)** and **Homework (2p)**; Advanced is out of scope.
-
-## Tech stack
-
-Java 21 target (builds with JDK 25), Spring Boot 4.1.1, Spring Security 7.1,
-Spring Data JPA, PostgreSQL 17, BCrypt, signed HS256 JWT.
-
-## Quick start (Windows PowerShell)
-
-```powershell
-# From the project directory; Docker must be running.
-docker compose up -d
-mvn test
+## Live local demonstration (without RabbitMQ)
+```bash
+./scripts/demo_lab9.sh
 ```
+Starts three services plus a raw comparison worker, exercises remote REST, simulated failures, timeout, fallback, database-backed submission and metrics, stops only its own processes. Ports 8091–8094 must be free. It uses a temporary H2 database and disables RabbitMQ listeners for this HTTP-only demonstration.
 
-The Compose service creates a dedicated `vros_lab8` database on **127.0.0.1:5438**.
-To run against a different database, set `DB_HOST`, `DB_PORT`, `DB_NAME`,
-`DB_USER`, and `DB_PASSWORD`. The SQL initializer creates tables without dropping data.
-Spring Boot serves on **8081** by default.
+## Full stack
+On a computer with Docker, run docker compose up -d from the root (PostgreSQL 5439, RabbitMQ 5672). Build each application, start the distance and delivery-request services and the worker jars, then the VROS root application using its dev profile for local-only testing or prod with a configured secret and admin credentials. To use the production security profile, follow the retained Lab 8 reference README with the Lab 9 database name/port. Do not expose the dev profile externally.
 
-### Compulsory: demonstrate everything protected except /login
+## Presentation
+1. Explain distance-service and worker REST interaction. Stop the distance service, compare raw and resilient results.
+2. Show separate delivery-request-service DB and API. Customer POST /api/delivery-requests through VROS; admin GET by UUID. Direct POST /api/deliveries is now admin-only and represents planning records, not incoming requests.
+3. Show DistanceClient and its configurable policies. Run DistanceClientTest.
+4. Explain CLOSED, OPEN, HALF_OPEN, bulkhead and rate limiter tests.
+5. Inspect http://127.0.0.1:8091/actuator/metrics and individual resilience4j metrics.
 
-```powershell
-mvn spring-boot:run "-Dspring-boot.run.profiles=compulsory"
-# In another terminal:
-python scripts/test_lab6_api.py --profile compulsory --base http://localhost:8081
-```
-
-A mock `POST /login` returns 200; unauthenticated `GET /api/vehicles`
-and `POST /api/vehicles` return 401. This profile intentionally does not
-issue real tokens or permit registration.
-
-### Homework: production security (default)
-
-```powershell
-# Generate an unpredictable 256-bit key before first use:
-$secret = [byte[]]::new(32)
-[System.Security.Cryptography.RandomNumberGenerator]::Fill($secret)
-$env:VROS_JWT_SECRET_BASE64 = [Convert]::ToBase64String($secret)
-$env:VROS_ADMIN_USERNAME = 'admin'
-$env:VROS_ADMIN_PASSWORD = 'Replace-With-Your-Own-Long-Password!'
-mvn spring-boot:run "-Dspring-boot.run.profiles=prod"
-# In another terminal:
-python scripts/test_lab6_api.py --profile prod --base http://localhost:8081
-```
-
-The signing secret is required in production, and startup fails without one.
-Generate it **once**, store it securely, and reuse the same key for consistent
-token validation across restarts. Do not commit the key or passwords.
-The admin account is bootstrapped once if not already present; resetting it
-requires explicit management (the environment variable is not a password reset).
-
-### Development (authorization bypass)
-
-```powershell
-mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
-python scripts/test_lab6_api.py --profile dev --base http://localhost:8081
-```
-
-This mode deliberately permits every request and disables method security,
-even on mutation endpoints. **Never expose dev mode to the internet.**
-
-## HTTP requests (prod)
-
-Create an ordinary customer account:
-
-```http
-POST /register
-Content-Type: application/json
-
-{
-  "username": "alice",
-  "password": "A-Strong-Password-2026!",
-  "name": "Alice",
-  "email": "alice@example.test",
-  "phone": "+40700000000",
-  "address": "Iasi",
-  "coordinates": "47.16,27.58"
-}
-```
-
-Log in:
-
-```http
-POST /login
-Content-Type: application/json
-
-{"username":"alice","password":"A-Strong-Password-2026!"}
-```
-
-The response contains `accessToken`, `tokenType: Bearer`, and
-`expiresInSeconds: 3600`. For protected endpoints send
-`Authorization: Bearer <accessToken>` (never include the token in a URL).
-
-| Permission | Anonymous | CUSTOMER | DRIVER | ADMIN |
-|---|---|---|---|---|
-| Login, customer registration | yes | yes | yes | yes |
-| Read vehicles or scenarios | yes | yes | yes | yes |
-| Read customer directory | 401 | 403 | 403 | yes |
-| Read deliveries | 401 | 403 | yes | yes |
-| Create delivery | 401 | own customer ID | 403 | yes |
-| Modify customers/vehicles/scenarios | 401 | 403 | 403 | yes |
-| Provision driver account | 401 | 403 | 403 | yes |
-
-To provision a DRIVER account, insert a Driver through the VROS domain or
-DB and call `POST /api/admin/users/drivers` as ADMIN with:
-`{"username":"driver1","password":"StrongPassword2026!","driverId":1}`.
-Only admins may issue DRIVER accounts; public registration always gives CUSTOMER.
-
-The common `app_users` table has a role and one-to-one foreign key to
-the corresponding `customers` or `drivers` table. Database constraints
-disallow invalid combinations; the stored password is BCrypt-hashed.
-JWT signature, issuer, and expiry are verified on every protected request.
-
-## Tests and where to find things
-
-- `scripts/test_lab6_api.py`: live HTTP smoke tests (prod / dev / compulsory).
-- `src/test/java/ro/uaic/vros/security/MethodSecurityTest.java`: five
-  `@PreAuthorize` cases (anonymous, foreign customer, own customer, driver, admin).
-- `LAB6_REQUIREMENTS_CODE_MAP.md`: all requirements mapped to implementation.
-- Existing Lab 4/5 domain, service, and HTTP tests remain part of the project.
-- PostgreSQL integration tests are opt-in and may be skipped without their test setup.
-
-**Security note:** This is a course implementation, not a production identity service.
-No refresh-token rotation, token revocation, OIDC/Keycloak integration,
-login rate-limiting, audit alerting, or password reset. Use HTTPS and strong
-secrets in any real deployment.
-
-### Optional PostgreSQL integration tests
-
-```powershell
-Set-Item Env:RUN_PG_INTEGRATION_TESTS true
-Set-Item Env:SPRING_PROFILES_ACTIVE dev
-mvn "-Dtest=PostgresRepositoryIntegrationTest" test
-Remove-Item Env:RUN_PG_INTEGRATION_TESTS
-Remove-Item Env:SPRING_PROFILES_ACTIVE
-```
-
-These two tests exercise repository queries against the dedicated PostgreSQL
-database, not an in-memory replacement. They passed with PostgreSQL 17.
+See LAB9_REQUIREMENTS_CODE_MAP.md for all requirements, results and limitations. The prior lab notes are historical references.

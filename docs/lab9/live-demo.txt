@@ -1,0 +1,30 @@
+HEALTHY
+{"kilometers":111.19492664455873,"source":"REMOTE"}
+TRANSIENT FAILURES
+{"kilometers":111.19492664455873,"source":"REMOTE"}
+SLOW SERVICE
+{"kilometers":111.19492664455873,"source":"LOCAL_FALLBACK"}
+PERSIST REQUEST
+{"id":"<demo-uuid>","customerId":42,"quantity":3,"notes":"books","submittedAt":"2026-12-08T06:02:05.02598Z"}
+{"id":"<demo-uuid>","customerId":42,"quantity":3,"notes":"books","submittedAt":"2026-12-08T06:02:05.02598Z"}
+STOP DISTANCE SERVICE
+RESILIENT
+{"kilometers":111.19492664455873,"source":"LOCAL_FALLBACK"}
+RAW
+HTTP 500
+METRIC NAMES
+resilience4j.bulkhead.available.concurrent.calls
+resilience4j.bulkhead.max.allowed.concurrent.calls
+resilience4j.circuitbreaker.buffered.calls
+resilience4j.circuitbreaker.calls
+resilience4j.circuitbreaker.failure.rate
+resilience4j.circuitbreaker.not.permitted.calls
+resilience4j.circuitbreaker.slow.call.rate
+resilience4j.circuitbreaker.slow.calls
+resilience4j.circuitbreaker.state
+resilience4j.ratelimiter.available.permissions
+resilience4j.ratelimiter.waiting_threads
+resilience4j.retry.calls
+vros.distance.fallback
+vros.distance.http.attempts
+DEMO COMPLETE

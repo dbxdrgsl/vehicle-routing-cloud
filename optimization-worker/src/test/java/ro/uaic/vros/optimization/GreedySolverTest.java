@@ -1,4 +1,4 @@
-package ro.uaic.vros.optimization.internal;
+package ro.uaic.vros.optimization;
 import org.junit.jupiter.api.Test;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
